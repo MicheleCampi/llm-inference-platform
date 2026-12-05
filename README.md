@@ -91,6 +91,11 @@ Narrative:
 - **L4 objectives:** time to first token 1 s (2 s above 2048 prompt tokens), time per
   output token 100 ms, for 95% of requests, 99.5% served.
 - **Cost:** 4.38 to 8.07 EUR per million generated tokens within the L4 objectives (ADR-0025).
+- **EKS upgrade under probe (5 December 2026, CPU only):** an operator rolling update and an
+  in-place upgrade from Kubernetes 1.36 to 1.37 (control plane, system nodes, Karpenter drift)
+  with 0 of 350 probe requests failed and p95 unchanged; model weights from S3 load in about 5 s
+  ([evidence](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/live-a030-2026-12-05.md), [write-up](https://michelecampi.github.io/2026/12/05/eks-upgrade-under-slo-probe.html),
+  [live EKS sessions](docs/status.md#live-eks-sessions)).
 - **Envelope:** the load simulator is calibrated to one L4's medians, not its tails
   (ADR-0024). It proves the control plane and the logic, not GPU capacity.
 - **Full report:** the [R6 report](docs/r6-report.md) lists ten results, each with its source and the command to reproduce it.

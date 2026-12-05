@@ -5,6 +5,9 @@ company platform. Percentage = (done + partial/2) / items. CI
 (`ci/check-status.py`) recomputes the totals from this table and fails if the
 README stops matching it.
 
+The layer counts were last recomputed on 13 November 2026. The EKS live
+sessions below, up to 5 December 2026, are not yet folded into them.
+
 ## Layers
 
 | Layer | Items | Done | Partial |
@@ -32,3 +35,18 @@ README stops matching it.
 | B-010 | 12 November 2026, apply 17:41, destroy 18:57 | us-central1 | 0.472 | 0.5217 EUR | 13 November 2026 | Model delivery live: a FleetService rendered by model-promotion-bridge, synced by ArgoCD, answered 200 from the L4. TPOT mean 61.9 ms, 21 of 21 requests (light sequential load). Showback: team-demo 50.4%. |
 
 The billing CSV of B-005 is kept in the maintainer's private evidence store, not published.
+
+## Live EKS sessions
+
+CPU only (no GPU on the AWS account): Qwen2.5-0.5B-Instruct on vLLM's CPU
+image, eu-west-1. Every resource carries a `Session` cost tag; the billed
+cost comes from Cost Explorer by that tag and has not been read yet, so the
+window below is the billable time from the evidence.
+
+| Session | Date | Billable window | Outcome | Evidence |
+|---|---|---|---|---|
+| A-025 | 25 November 2026 | about 3 h 31 min, about 1 h over the approved limit (finding) | Prefix-aware routing on EKS: 12 of 12 runs, 1919 of 1920 requests ok; one 503 left open. | [live-a025](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/live-a025-2026-11-25.md) |
+| A-026 | 27 November 2026 | about 2 h 14 min | The 503 explained (Envoy and uvicorn keep-alive race): 239 of 240 with the chart's config, 240 of 240 with a 4 s upstream idle timeout. | [live-a026](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/live-a026-2026-11-27.md) |
+| A-027 | 28 November 2026 | about 1 h 53 min | Node shutdown under probe: 98 of 98 through the Service, 97 of 97 through the router. | [live-a027](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/live-a027-2026-11-28.md) |
+| A-028 | 4 December 2026 | about 1 h 07 min | Stopped by its own rule before either goal; two findings: operator admitted before its provenance policy (F1), weight download from the Hub hung (F2). | [live-a028](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/live-a028-2026-12-04.md) |
+| A-030 | 5 December 2026 | about 1 h 39 min, estimated about 1.4 EUR | Operator rolling update and in-place upgrade from Kubernetes 1.36 to 1.37 under an SLO probe: 0 of 350 requests failed, p95 unchanged; F1 and F2 fixed; a 68 s probe gap reported as a measurement gap. Write-up: [Upgrading EKS 1.36 to 1.37 under an SLO probe](https://michelecampi.github.io/2026/12/05/eks-upgrade-under-slo-probe.html). | [live-a030](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/live-a030-2026-12-05.md) |

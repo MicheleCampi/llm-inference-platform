@@ -59,7 +59,7 @@ Platform core:
 | [vllm-coldstart-operator](https://github.com/MicheleCampi/vllm-coldstart-operator) | Kubernetes operator in Rust: VllmService and FleetService, placement, preemption, objectives, cost; 27 ADRs. |
 | [eks-llm-inference-platform](https://github.com/MicheleCampi/eks-llm-inference-platform) | The AWS twin: Terraform and Argo CD on EKS deploying the same operator. |
 | [inference-platform-ci](https://github.com/MicheleCampi/inference-platform-ci) | Pinned tools and shared verification helpers used by the CI of every repository. |
-| [model-promotion-bridge](https://github.com/MicheleCampi/model-promotion-bridge) | Kubernetes controller in Go (controller-runtime, v0.1.0, signed image with SLSA provenance): keeps a served model on the exact revision MLflow promoted. Tested with envtest against the operator's CRDs; not yet run on a live cluster. |
+| [model-promotion-bridge](https://github.com/MicheleCampi/model-promotion-bridge) | Kubernetes controller in Go (controller-runtime, v0.2.0, signed image with SLSA provenance): keeps a served model on the exact revision MLflow promoted. Run [end to end on kind](https://github.com/MicheleCampi/model-promotion-bridge/blob/main/docs/evidence/e2e-kind-2026-12-07.md) with a real MLflow and the operator serving signed weights: a tampered revision is stopped by its signature check while the previous one serves, 0 of 314 requests failed. Not yet run on a managed cluster. |
 
 Measurement:
 

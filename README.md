@@ -96,6 +96,10 @@ Narrative:
   with 0 of 350 probe requests failed and p95 unchanged; model weights from S3 load in about 5 s
   ([evidence](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/live-a030-2026-12-05.md), [write-up](https://michelecampi.github.io/2026/12/05/eks-upgrade-under-slo-probe.html),
   [live EKS sessions](docs/status.md#live-eks-sessions)).
+- **EKS rebuild from nothing (7 December 2026, CPU only, one sample):** first HTTP 200 in
+  21 min 28 s against a 45 min recovery objective, with model weights whose signature is verified
+  in the pod before load
+  ([evidence](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/live-a031-2026-12-07.md), [write-up](https://michelecampi.github.io/2026/12/07/eks-rebuild-rto-signed-weights.html)).
 - **Envelope:** the load simulator is calibrated to one L4's medians, not its tails
   (ADR-0024). It proves the control plane and the logic, not GPU capacity.
 - **Full report:** the [R6 report](docs/r6-report.md) lists ten results, each with its source and the command to reproduce it.

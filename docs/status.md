@@ -33,6 +33,7 @@ sessions below, up to 5 December 2026, are not yet folded into them.
 | B-008 | 8 November 2026, apply 11:24, destroy 13:28 | us-east1 | 0 | 0.3491 EUR | 13 November 2026 | L4 stockout in us-east1-c and -d, no GPU node. External Secrets and the team Role verified live. |
 | B-009 | 9 November 2026, apply 19:41, destroy 21:33 | us-central1 | 1.477 | 1.2689 EUR | 13 November 2026 | DR drill: RTO 46 min 11 s, first 200 in 1.68 s. Showback: team-demo 68.8%, platform 31.2%. |
 | B-010 | 12 November 2026, apply 17:41, destroy 18:57 | us-central1 | 0.472 | 0.5217 EUR | 13 November 2026 | Model delivery live: a FleetService rendered by model-promotion-bridge, synced by ArgoCD, answered 200 from the L4. TPOT mean 61.9 ms, 21 of 21 requests (light sequential load). Showback: team-demo 50.4%. |
+| B-011 | 7 December 2026, apply 13:11, destroy 14:24 | us-central1 | about 1.0 | not yet read (estimated about 0.89 EUR, cap 2.50) | pending | vLLM v0.34.0 on the L4 (driver R580): at the objectives 2 req/s of 512-in/128-out, 0.76 EUR per million output tokens; 821 requests, 0 failed; the operator scaled the GPU pool from zero. `monitoring` stayed OutOfSync (ExternalSecret). [evidence](https://github.com/MicheleCampi/gke-llm-inference-platform/blob/main/docs/evidence/live-a032-2026-12-07.md) |
 
 The billing CSV of B-005 is kept in the maintainer's private evidence store, not published.
 

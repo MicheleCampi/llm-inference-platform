@@ -4,8 +4,8 @@ A reference platform for serving models on GPUs inside a company: a product team
 a model, a latency objective and a budget; the platform provisions, delivers, secures,
 observes and prices it, on GCP or AWS. Every claim is verifiable with a command.
 
-Designed, built and verified under simulated production load, with evidence in CI and one
-measured session on a real NVIDIA L4. It has not served real users.
+Designed, built and verified under simulated production load, with evidence in CI and
+measured sessions on a real NVIDIA L4. It has not served real users.
 
 The full write-up, with architecture, numbers and limits: [platform.md](conversations/2026-11-03-platform-engineer/platform.md). C4 diagrams: [architecture.md](docs/architecture.md); index of evidence: [production-architecture.md](docs/production-architecture.md).
 
@@ -59,7 +59,7 @@ Platform core:
 | [vllm-coldstart-operator](https://github.com/MicheleCampi/vllm-coldstart-operator) | Kubernetes operator in Rust: VllmService and FleetService, placement, preemption, objectives, cost; 27 ADRs. |
 | [eks-llm-inference-platform](https://github.com/MicheleCampi/eks-llm-inference-platform) | The AWS twin: Terraform and Argo CD on EKS deploying the same operator. |
 | [inference-platform-ci](https://github.com/MicheleCampi/inference-platform-ci) | Pinned tools and shared verification helpers used by the CI of every repository. |
-| [model-promotion-bridge](https://github.com/MicheleCampi/model-promotion-bridge) | Reads what MLflow promoted and emits the manifest that serves exactly that revision. |
+| [model-promotion-bridge](https://github.com/MicheleCampi/model-promotion-bridge) | Kubernetes controller in Go (controller-runtime, v0.1.0, signed image with SLSA provenance): keeps a served model on the exact revision MLflow promoted. Tested with envtest against the operator's CRDs; not yet run on a live cluster. |
 
 Measurement:
 
@@ -90,7 +90,13 @@ Narrative:
   fired and notified. Cost of the session: 2.48 EUR ([billed sessions](docs/status.md#billed-gpu-sessions)).
 - **L4 objectives:** time to first token 1 s (2 s above 2048 prompt tokens), time per
   output token 100 ms, for 95% of requests, 99.5% served.
-- **Cost:** 4.38 to 8.07 EUR per million generated tokens within the L4 objectives (ADR-0025).
+- **Cost:** 4.38 to 8.07 EUR per million generated tokens within the L4 objectives (ADR-0025),
+  on a load derived from a production trace with long prompts.
+- **Current vLLM on the L4 (7 December 2026, B-011):** vLLM v0.34.0 under operator 0.23.0,
+  hypotheses written first; at the L4 objectives one L4 holds 2 req/s of 512-in/128-out
+  requests at 0.76 EUR per million output tokens (GPU node price), 821 requests, 0 failed.
+  The R580 driver that vLLM's CUDA 13 images need was found and set before any spend
+  ([evidence](https://github.com/MicheleCampi/gke-llm-inference-platform/blob/main/docs/evidence/live-a032-2026-12-07.md)).
 - **EKS upgrade under probe (5 December 2026, CPU only):** an operator rolling update and an
   in-place upgrade from Kubernetes 1.36 to 1.37 (control plane, system nodes, Karpenter drift)
   with 0 of 350 probe requests failed and p95 unchanged; model weights from S3 load in about 5 s
@@ -141,7 +147,7 @@ the EKS repository runs `terraform test` in CI with the same pinned tools.
 - The time-to-first-token threshold per service (operator v0.11.0, gke `v0.8.5`, ADR-0027) is tested with promtool but not yet evaluated on live series; a value off vLLM's 22 bucket edges is measured at 1 s and raises a ticket.
 - Showback works per team from the billing export ([finops/](https://github.com/MicheleCampi/gke-llm-inference-platform/tree/main/finops); team-demo 68.8% of B-009, 50.4% of B-010, see [status](docs/status.md)); the declared budget is not yet compared with cost.
 - Access per team: Roles per team were verified on a live cluster (B-008); there is no per-client identity and no rate limit at the edge yet (R2 and D3 in the [threat model](docs/threat-model.md)). See the [golden path](docs/golden-path.md).
-- Model delivery was proven once on a live L4 (B-010, release `v0.8.3`): a FleetService rendered by [model-promotion-bridge](https://github.com/MicheleCampi/model-promotion-bridge) was synced by the team's Argo CD app and answered 200. Release `v0.8.4`, with the GPU node asked from zero for a FleetService, passes CI and has not yet run live.
+- Model delivery was proven once on a live L4 (B-010, release `v0.8.3`): a FleetService rendered by [model-promotion-bridge](https://github.com/MicheleCampi/model-promotion-bridge) was synced by the team's Argo CD app and answered 200. The GPU node asked from zero for a FleetService ran live in B-011 (7 December 2026). The bridge has since become a Go controller (v0.1.0) that has not yet run on a live cluster.
 
 ## This repository
 

@@ -1,5 +1,7 @@
 # LLM inference platform
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/MicheleCampi/llm-inference-platform/badge)](https://scorecard.dev/viewer/?uri=github.com/MicheleCampi/llm-inference-platform)
+
 A reference platform for serving models on GPUs inside a company: a product team declares
 a model, a latency objective and a budget; the platform provisions, delivers, secures,
 observes and prices it, on GCP or AWS. Every claim is verifiable with a command.

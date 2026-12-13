@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Every pinned GitHub Action gets an update PR; nothing changes until a maintainer merges. Same policy as the platform repositories.",
+  "extends": [
+    "config:best-practices",
+    ":timezone(Europe/Rome)",
+    "schedule:weekly"
+  ],
+  "labels": [
+    "dependencies"
+  ],
+  "minimumReleaseAge": "3 days",
+  "prConcurrentLimit": 6
+}

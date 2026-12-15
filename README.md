@@ -58,10 +58,10 @@ Platform core:
 | Repository | Role |
 |---|---|
 | [gke-llm-inference-platform](https://github.com/MicheleCampi/gke-llm-inference-platform) | Terraform and Argo CD on GKE: scale-to-zero L4 pool, External Secrets via Workload Identity, Alloy to Grafana Cloud. |
-| [vllm-coldstart-operator](https://github.com/MicheleCampi/vllm-coldstart-operator) | Kubernetes operator in Rust: VllmService and FleetService, placement, preemption, objectives, cost; 27 ADRs. |
+| [vllm-coldstart-operator](https://github.com/MicheleCampi/vllm-coldstart-operator) | Kubernetes operator in Rust: VllmService and FleetService, placement, preemption, objectives, cost; GPUs through DRA claims, standard status conditions, Pod Security `restricted`; 37 ADRs. |
 | [eks-llm-inference-platform](https://github.com/MicheleCampi/eks-llm-inference-platform) | The AWS twin: Terraform and Argo CD on EKS deploying the same operator. |
 | [inference-platform-ci](https://github.com/MicheleCampi/inference-platform-ci) | Pinned tools and shared verification helpers used by the CI of every repository. |
-| [model-promotion-bridge](https://github.com/MicheleCampi/model-promotion-bridge) | Kubernetes controller in Go (controller-runtime, v0.2.0, signed image with SLSA provenance): keeps a served model on the exact revision MLflow promoted. Run [end to end on kind](https://github.com/MicheleCampi/model-promotion-bridge/blob/main/docs/evidence/e2e-kind-2026-12-07.md) with a real MLflow and the operator serving signed weights: a tampered revision is stopped by its signature check while the previous one serves, 0 of 314 requests failed. Not yet run on a managed cluster. |
+| [model-promotion-bridge](https://github.com/MicheleCampi/model-promotion-bridge) | Kubernetes controller in Go (controller-runtime, v0.4.0, signed image with SLSA provenance): keeps a served model on the exact revision MLflow promoted and reports Ready only once that revision serves. Run [end to end on kind](https://github.com/MicheleCampi/model-promotion-bridge/blob/main/docs/evidence/e2e-kind-f1-2026-12-07.md) with a real MLflow and the operator serving signed weights: a tampered revision is stopped by its signature check while the previous one serves, 0 of 313 requests failed. Not yet run on a managed cluster. |
 
 Measurement:
 
@@ -99,6 +99,11 @@ Narrative:
   requests at 0.76 EUR per million output tokens (GPU node price), 821 requests, 0 failed.
   The R580 driver that vLLM's CUDA 13 images need was found and set before any spend
   ([evidence](https://github.com/MicheleCampi/gke-llm-inference-platform/blob/main/docs/evidence/live-a032-2026-12-07.md)).
+- **GPU fault to eviction, no human action (13-14 December 2026, B-012):** the L4 handed out through
+  Dynamic Resource Allocation; an Xid 79 injected into DCGM reached the exporter in 2 s, the remediator
+  fenced the device with a NoExecute DeviceTaintRule, Kubernetes requested the pod's eviction at 3 s and
+  the service read Ready=False 1 s later; repair to HTTP 200 in 204 s, 110 s of it a drain a faulty GPU
+  does not need ([evidence](https://github.com/MicheleCampi/gke-llm-inference-platform/blob/main/docs/evidence/live-a033-2026-12-13.md)).
 - **EKS upgrade under probe (5 December 2026, CPU only):** an operator rolling update and an
   in-place upgrade from Kubernetes 1.36 to 1.37 (control plane, system nodes, Karpenter drift)
   with 0 of 350 probe requests failed and p95 unchanged; model weights from S3 load in about 5 s

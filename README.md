@@ -11,6 +11,8 @@ measured sessions on a real NVIDIA L4. It has not served real users.
 
 The full write-up, with architecture, numbers and limits: [platform.md](conversations/2026-11-03-platform-engineer/platform.md). C4 diagrams: [architecture.md](docs/architecture.md); index of evidence: [production-architecture.md](docs/production-architecture.md).
 
+Case study in one page, every row linked to its evidence: [reference architecture](docs/reference-architecture.md).
+
 ## Status
 
 Platform layers: about 73% (24 done, 3 partial, of 35); foundations 22 of 22 ([status](docs/status.md), 13 November 2026).

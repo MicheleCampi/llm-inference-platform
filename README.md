@@ -58,7 +58,7 @@ Platform core:
 | Repository | Role |
 |---|---|
 | [gke-llm-inference-platform](https://github.com/MicheleCampi/gke-llm-inference-platform) | Terraform and Argo CD on GKE: scale-to-zero L4 pool, External Secrets via Workload Identity, Alloy to Grafana Cloud. |
-| [vllm-coldstart-operator](https://github.com/MicheleCampi/vllm-coldstart-operator) | Kubernetes operator in Rust: VllmService and FleetService, placement, preemption, objectives, cost; GPUs through DRA claims, standard status conditions, Pod Security `restricted`; 37 ADRs. |
+| [vllm-coldstart-operator](https://github.com/MicheleCampi/vllm-coldstart-operator) | Kubernetes operator in Rust: VllmService and FleetService, placement, preemption, objectives, cost; GPUs through DRA claims, standard status conditions, Pod Security `restricted`; 38 ADRs. |
 | [eks-llm-inference-platform](https://github.com/MicheleCampi/eks-llm-inference-platform) | The AWS twin: Terraform and Argo CD on EKS deploying the same operator. |
 | [inference-platform-ci](https://github.com/MicheleCampi/inference-platform-ci) | Pinned tools and shared verification helpers used by the CI of every repository. |
 | [model-promotion-bridge](https://github.com/MicheleCampi/model-promotion-bridge) | Kubernetes controller in Go (controller-runtime, v0.4.0, signed image with SLSA provenance): keeps a served model on the exact revision MLflow promoted and reports Ready only once that revision serves. Run [end to end on kind](https://github.com/MicheleCampi/model-promotion-bridge/blob/main/docs/evidence/e2e-kind-f1-2026-12-07.md) with a real MLflow and the operator serving signed weights: a tampered revision is stopped by its signature check while the previous one serves, 0 of 313 requests failed. Not yet run on a managed cluster. |
@@ -103,7 +103,18 @@ Narrative:
   Dynamic Resource Allocation; an Xid 79 injected into DCGM reached the exporter in 2 s, the remediator
   fenced the device with a NoExecute DeviceTaintRule, Kubernetes requested the pod's eviction at 3 s and
   the service read Ready=False 1 s later; repair to HTTP 200 in 204 s, 110 s of it a drain a faulty GPU
-  does not need ([evidence](https://github.com/MicheleCampi/gke-llm-inference-platform/blob/main/docs/evidence/live-a033-2026-12-13.md)).
+  does not need ([evidence](https://github.com/MicheleCampi/gke-llm-inference-platform/blob/main/docs/evidence/live-a033-2026-12-13.md)); operator v0.28.0 skips that drain:
+  on kind the evicted pod is gone in 23-37 s instead of 117 s ([evidence](https://github.com/MicheleCampi/vllm-coldstart-operator/blob/main/docs/evidence/dra-no-drain-2026-12-15.md)).
+- **Gateway API, SLO autoscaling, failure behaviour (16-18 December 2026, kind, simulated model servers):**
+  llm-d's scheduler behind Gateway API (InferencePool) routes as it does standalone, for +1.0-1.2 ms p50
+  ([ADR 0005](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/adr/0005-gateway-api-inference-pool.md)); KEDA scales on requests in flight per replica,
+  target 2.0 chosen by a rule written first, within the error budget at 0.54-0.57x a fixed pool's
+  replica-seconds ([ADR 0006](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/adr/0006-autoscaling-signals.md)); six failure scenarios traced with
+  OpenTelemetry, 17 of 20 pre-registered hypotheses hold ([evidence](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/failure-scenarios-2026-12-17.md)).
+  The refuted one, queue refusals reaching clients as 500 instead of 429, traced to agentgateway's 10 s
+  policy-call timeout and fixed on kind ([evidence](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/epp-callout-timeout-2026-12-18.md),
+  [write-up](https://michelecampi.github.io/2026/12/18/agentgateway-epp-500-instead-of-429.html)); the chart fix is proposed
+  upstream, open ([llm-d-router #5539](https://github.com/llm-d/llm-d-router/pull/5539)).
 - **EKS upgrade under probe (5 December 2026, CPU only):** an operator rolling update and an
   in-place upgrade from Kubernetes 1.36 to 1.37 (control plane, system nodes, Karpenter drift)
   with 0 of 350 probe requests failed and p95 unchanged; model weights from S3 load in about 5 s

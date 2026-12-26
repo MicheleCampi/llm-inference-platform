@@ -1,7 +1,6 @@
 # Case study: an LLM inference platform, built and tested one claim at a time
 
-> **Draft, 16 December 2026, updated 19 December.** The 14-day soak is still running (ends 25 December 2026, 22:00 UTC);
-> every soak row below reads *pending* and will be filled from its report, not before.
+> **Updated 26 December 2026**, with the results of the 14-day soak (11-25 December 2026).
 > Rows marked *not yet* are planned steps that have not run. Nothing here has served real users.
 
 <!-- Closing checklist (remove before merge). Every value comes from
@@ -57,7 +56,7 @@ and a reproducible run, for a few euros of cloud spend?
 | Model promotion and rollback (Go controller) | kind end to end with a real MLflow | proven on kind |
 | Autoscaling on inference signals | kind, KEDA on vLLM signals | proven on CPU; DCGM in the loop not yet |
 | Tracing Envoy -> EPP -> vLLM | kind, two runs | proven on kind; not yet on GPU |
-| SLOs, burn-rate alerts, on-call loop over weeks | 14-day soak, kind on one VM, CPU | **pending (25 December 2026)**: FILL from [soak evidence](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/soak-2026-12-11.md) |
+| SLOs, burn-rate alerts, on-call loop over weeks | 14-day soak, kind on one VM, CPU | SLOs held over 14 days; the alerts and the on-call loop did **not** meet their hypotheses ([soak evidence](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/soak-2026-12-11.md)) |
 
 ## Decisions
 
@@ -99,7 +98,7 @@ The target design names six scenarios. Each row states what has run and where.
 | Rebuild from nothing | first HTTP 200 in 21 min 28 s against a 45 min objective, signed weights verified in the pod | EKS, CPU, one sample, 7 December 2026 | [live-a031](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/live-a031-2026-12-07.md) |
 | Supply chain at admission | unsigned, tampered, wrong-signer and offline cases refused before vLLM starts; operator images without SLSA provenance refused | kind CI | [model-signature](https://github.com/MicheleCampi/vllm-coldstart-operator/blob/main/docs/evidence/model-signature-2026-12-06.md), [provenance](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/provenance-2026-11-29.md) |
 | Where the time goes in a request | one trace per request across Envoy, EPP and vLLM (198 of 198); in a burst most latency is prefill or queue, not the router; tracing every request cost more than the 10 % allowed (refuted) | kind, CPU, two runs | [tracing](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/tracing-2026-12-12.md) |
-| Weeks, not minutes | availability FILL % and latency good FILL % over 14 days (objectives 99.5 % / 95 %); the slow version (C6) paged in FILL min, the telemetry cut (C8) in FILL min; planned changes FILL failed requests; MTTA FILL min in on-call hours; FILL / FILL EUR per million good tokens in weeks 1 / 2 | kind on one 16-vCPU VM (AVX2, float32), Qwen2.5-0.5B, 182,011 requests per week replayed from the Azure 2024 trace, 11 sealed injections, one person on call, 11-25 December 2026 | **pending**: protocol written first in [experiments/soak](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/experiments/soak/README.md); report rules fixed before the data in [report](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/experiments/soak/report/README.md) |
+| Weeks, not minutes | availability 99.798 % and latency good 97.948 % over 14 days (objectives 99.5 % / 95 %; 40 % of each budget spent), 364,711 requests; the slow version (C6) paged in 20.9 min against 15 (refuted), the telemetry cut (C8) in 10.9 min; of five planned changes only the operator upgrade was free: the promotion (C4) used up the VM's memory, failed 121 requests and [paged nobody](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/soak/incidents/INC-007.md); MTTA not measurable (6 pages, none acknowledged); 4.88 / 4.82 EUR per million good tokens in weeks 1 / 2 | kind on one 16-vCPU VM (AVX2, float32), Qwen2.5-0.5B, 182,011 requests per week replayed from the Azure 2024 trace, 11 sealed injections, one person on call, 11-25 December 2026 | [evidence](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/docs/evidence/soak-2026-12-11.md); protocol written first in [experiments/soak](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/experiments/soak/README.md); report rules fixed before the data in [report](https://github.com/MicheleCampi/eks-llm-inference-platform/blob/main/experiments/soak/report/README.md) |
 
 ## Cost
 
@@ -108,7 +107,7 @@ The target design names six scenarios. Each row states what has run and where.
 | B-011 (GKE, one L4) | current vLLM at the SLO | 0.8227 EUR net | billing export, [status](status.md#billed-gpu-sessions) |
 | B-012 (GKE, one L4, three sessions) | DRA and GPU fault | 1.11 EUR net for sessions 1-2; session 3 **to be read** | billing export |
 | A-025 to A-031 (EKS, CPU) | routing, node shutdown, upgrade, rebuild | 0.59-2.01 USD gross each, covered by credits | [status](status.md#live-eks-sessions) |
-| H-001 (Hetzner CX53, 14-day soak) | the soak's VM, created 9 December, deleted FILL | FILL EUR net (cap 20 EUR) | bill, BUDGET H-001 |
+| H-001 (Hetzner CX53, 14-day soak) | the soak's VM, created 9 December, deleted 26 December 10:55 UTC | 18.86 EUR at list price (398.7 h x 0.0473); bill **to be read** in January (cap 20 EUR) | bill, BUDGET H-001 |
 | kind experiments | everything else on this page | 0 (GitHub-hosted runners) | each evidence file |
 
 ## Upstream
@@ -126,7 +125,11 @@ mistral.rs [#2189](https://github.com/EricLBuehler/mistral.rs/pull/2189). Open: 
 
 ## Not yet
 
-- **Soak results** (ends 25 December 2026): SLO over two weeks, alert precision, on-call times. Pending.
+- **Alerts that page for every outage that matters**: in the soak C6 paged late (20.9 min against 15) and the 24 December outage paged nobody (the fast-burn window probably missed a burst while the telemetry agent was killed).
+- **Planned changes at no cost**: the drain, the tampered promotion, the control-plane restart and the promotion all cost requests; the VM ran out of memory in two rollouts (router, DNS and telemetry killed, models spared).
+- **A stable week 2 on memory**: the largest vLLM working set moved 7.42 % per week against 5 %; the chart shows steps at version changes, not a slow climb.
+- **Isolation under a noisy neighbour**: 9.47 times the slow requests of the matched hours, against 1.5.
+- **A measured on-call loop**: none of the 6 pages was acknowledged; postmortems came 168-223 h after their pages, against 72. A second soak with declared on-call shifts is planned for 15-24 January 2027.
 - **GKE managed Gateway** with InferencePool on the L4; so far the Gateway runs on kind only.
 - **Scaling from one L4 to two** and recovery onto a second real GPU: blocked by quota; shown on kind only.
 - **DCGM signals in the scaling loop** and **tracing on the GPU**: on kind with vLLM signals only.
